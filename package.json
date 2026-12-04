@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Optional Baileys WhatsApp Web gateway for TailorCraft",
   "main": "src/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node src/index.js"
   },
