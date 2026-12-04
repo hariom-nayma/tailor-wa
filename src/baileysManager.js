@@ -1,11 +1,13 @@
 const path = require('path');
 const pino = require('pino');
-const {
-  default: makeWASocket,
-  DisconnectReason,
-  useMultiFileAuthState,
-  fetchLatestBaileysVersion,
-} = require('@whiskeysockets/baileys');
+
+let _baileysPromise;
+function loadBaileys() {
+  if (!_baileysPromise) {
+    _baileysPromise = import('@whiskeysockets/baileys');
+  }
+  return _baileysPromise;
+}
 
 class BaileysManager {
   constructor() {
@@ -30,6 +32,13 @@ class BaileysManager {
     this.lastError = null;
 
     try {
+      const {
+        default: makeWASocket,
+        DisconnectReason,
+        useMultiFileAuthState,
+        fetchLatestBaileysVersion,
+      } = await loadBaileys();
+
       const { state, saveCreds } = await useMultiFileAuthState(this.authDir);
       const { version } = await fetchLatestBaileysVersion();
 
