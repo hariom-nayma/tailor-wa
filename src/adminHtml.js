@@ -52,6 +52,7 @@ function renderAdminPage() {
         <div class="row">
           <button onclick="waAction('/connect')">Connect / Pair</button>
           <button class="danger" onclick="waAction('/logout')">Logout</button>
+          <button class="sec" onclick="copySessionBackup()">Copy Session Backup</button>
         </div>
         <div id="qrBox" style="margin-top:14px; display:none;">
           <label>Scan with WhatsApp → Linked Devices</label>
@@ -123,6 +124,20 @@ function renderAdminPage() {
     async function waAction(path) {
       await api(path, { method: 'POST' });
       setTimeout(refreshAll, 800);
+    }
+
+    async function copySessionBackup() {
+      try {
+        const data = await api('/admin/api/session-backup');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(data.token);
+          alert('Session backup copied! Paste it into Railway Variable WA_SESSION_B64 so redeploys stay logged in.');
+        } else {
+          prompt('Copy this WA_SESSION_B64 value:', data.token);
+        }
+      } catch (e) {
+        alert('Connect WhatsApp first before copying session backup.');
+      }
     }
 
     async function saveDefaultExpiry() {

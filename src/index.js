@@ -94,6 +94,14 @@ app.post('/admin/api/trial-banner', requireAdminAuth, (req, res) => {
   res.json({ ok: true, showTrialBanner: state.showTrialBanner });
 });
 
+app.get('/admin/api/session-backup', requireAdminAuth, (_req, res) => {
+  const token = manager.exportSessionToken();
+  if (!token) {
+    return res.status(404).json({ error: 'No active WhatsApp session to export' });
+  }
+  res.json({ token });
+});
+
 app.post('/admin/api/license', requireAdminAuth, (req, res) => {
   const { installId, active, expiresAt, unlimited, note } = req.body || {};
   const id = String(installId || '').trim().toUpperCase();
@@ -216,4 +224,18 @@ app.post('/send-pdf', requireGatewayKey, async (req, res) => {
 const port = process.env.PORT || 3010;
 app.listen(port, '0.0.0.0', () => {
   console.log(`Rolex Tailors Gateway & Admin listening on port ${port}`);
+  if (!manager.hasSavedSession() && process.env.WA_SESSION_B64) {
+    try {
+      manager.importSessionToken(process.env.WA_SESSION_B64);
+      console.log('[WA] Restored session from WA_SESSION_B64.');
+    } catch (err) {
+      console.error('[WA] Failed to restore WA_SESSION_B64:', err.message);
+    }
+  }
+  if (manager.hasSavedSession()) {
+    console.log(`[WA] Saved session found in ${manager.authDir}; auto-connecting...`);
+    manager.connect().catch((err) => {
+      console.error('[WA] Auto-connect error:', err);
+    });
+  }
 });
