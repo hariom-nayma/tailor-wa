@@ -86,6 +86,14 @@ app.post('/admin/api/default-expiry', requireAdminAuth, (req, res) => {
   res.json({ ok: true, defaultExpiry: state.defaultExpiry });
 });
 
+app.post('/admin/api/trial-banner', requireAdminAuth, (req, res) => {
+  const { showTrialBanner } = req.body || {};
+  const state = loadState();
+  state.showTrialBanner = Boolean(showTrialBanner);
+  saveState(state);
+  res.json({ ok: true, showTrialBanner: state.showTrialBanner });
+});
+
 app.post('/admin/api/license', requireAdminAuth, (req, res) => {
   const { installId, active, expiresAt, unlimited, note } = req.body || {};
   const id = String(installId || '').trim().toUpperCase();

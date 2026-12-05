@@ -16,6 +16,7 @@ function defaultState() {
     .slice(0, 10);
   return {
     defaultExpiry: process.env.DEFAULT_TRIAL_EXPIRY || sevenDays,
+    showTrialBanner: true,
     licenses: {}, // { [installId]: { active, expiresAt, unlimited, note, firstSeen, lastSeen } }
     logs: [], // [{ id, timestamp, type, phone, status, preview, error }]
   };
@@ -74,11 +75,12 @@ function checkAndRegisterDevice(installId) {
   saveState(state);
 
   const rec = state.licenses[id];
+  const showBanner = state.showTrialBanner !== false;
   if (!rec.active) {
-    return { active: false, unlimited: false, expiresAt: rec.expiresAt, reason: 'revoked' };
+    return { active: false, unlimited: false, expiresAt: rec.expiresAt, showBanner, reason: 'revoked' };
   }
   if (rec.unlimited) {
-    return { active: true, unlimited: true, expiresAt: '2099-12-31' };
+    return { active: true, unlimited: true, expiresAt: '2099-12-31', showBanner };
   }
 
   const expiryEnd = new Date(`${rec.expiresAt}T23:59:59.999Z`);
@@ -87,6 +89,7 @@ function checkAndRegisterDevice(installId) {
     active: notExpired,
     unlimited: false,
     expiresAt: rec.expiresAt,
+    showBanner,
     reason: notExpired ? 'ok' : 'expired',
   };
 }

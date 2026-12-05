@@ -71,6 +71,12 @@ function renderAdminPage() {
           </div>
           <button style="margin-top:18px;" onclick="saveDefaultExpiry()">Save Default</button>
         </div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid #1e293b;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#e2e8f0; font-size:13px;">
+            <input type="checkbox" id="showTrialBanner" onchange="toggleTrialBanner(this.checked)" style="width:16px; height:16px; accent-color:#3b82f6;" />
+            Show "Demo Trial • X day(s) remaining" header in demo apps
+          </label>
+        </div>
       </div>
     </div>
 
@@ -129,6 +135,15 @@ function renderAdminPage() {
       refreshAll();
     }
 
+    async function toggleTrialBanner(show) {
+      await api('/admin/api/trial-banner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ showTrialBanner: Boolean(show) }),
+      });
+      refreshAll();
+    }
+
     async function updateLicense(installId, patch) {
       await api('/admin/api/license', {
         method: 'POST',
@@ -166,6 +181,7 @@ function renderAdminPage() {
       }
 
       document.getElementById('defaultExpiry').value = data.defaultExpiry || '';
+      document.getElementById('showTrialBanner').checked = data.showTrialBanner !== false;
 
       const dBody = document.getElementById('devicesBody');
       const entries = Object.entries(data.licenses || {});
