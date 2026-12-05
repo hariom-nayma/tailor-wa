@@ -53,9 +53,11 @@ function renderAdminPage() {
           <button onclick="waAction('/connect')">Connect / Pair</button>
           <button class="danger" onclick="waAction('/logout')">Logout</button>
         </div>
-        <div id="qrBox" style="margin-top:12px; display:none;">
-          <label>QR String (or pair from Desktop/Android Settings → WhatsApp)</label>
-          <pre id="qrText" class="qr"></pre>
+        <div id="qrBox" style="margin-top:14px; display:none;">
+          <label>Scan with WhatsApp → Linked Devices</label>
+          <div style="margin-top:6px;">
+            <img id="qrImg" alt="WhatsApp QR Code" style="background:#fff; padding:8px; border-radius:12px; width:220px; height:220px; display:block;" />
+          </div>
         </div>
       </div>
 
@@ -136,11 +138,11 @@ function renderAdminPage() {
       refreshAll();
     }
 
+    let pollTimer = null;
+
     async function refreshAll() {
-      const [wa, data] = await Promise.all([
-        api('/status'),
-        api('/admin/api/state'),
-      ]);
+      const data = await api('/admin/api/state');
+      const wa = data.wa || await api('/status');
 
       const badge = document.getElementById('waBadge');
       badge.textContent = wa.status;
@@ -149,11 +151,18 @@ function renderAdminPage() {
         wa.phone ? ('Connected number: ' + wa.phone) : (wa.message || 'Not connected');
 
       const qrBox = document.getElementById('qrBox');
-      if (wa.qr) {
+      if (wa.qrDataUrl) {
         qrBox.style.display = 'block';
-        document.getElementById('qrText').textContent = wa.qr;
+        document.getElementById('qrImg').src = wa.qrDataUrl;
       } else {
         qrBox.style.display = 'none';
+      }
+
+      if (wa.status === 'connecting' || wa.status === 'qr_required') {
+        if (!pollTimer) pollTimer = setInterval(refreshAll, 3000);
+      } else if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
       }
 
       document.getElementById('defaultExpiry').value = data.defaultExpiry || '';

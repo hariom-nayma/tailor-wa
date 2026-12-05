@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const QRCode = require('qrcode');
 const { BaileysManager } = require('./baileysManager');
 const {
   loadState,
@@ -60,8 +61,18 @@ app.get('/admin', requireAdminAuth, (_req, res) => {
   res.type('html').send(renderAdminPage());
 });
 
-app.get('/admin/api/state', requireAdminAuth, (_req, res) => {
-  res.json(loadState());
+app.get('/admin/api/state', requireAdminAuth, async (_req, res) => {
+  const state = loadState();
+  const wa = manager.getState();
+  let qrDataUrl = null;
+  if (wa.qr) {
+    try {
+      qrDataUrl = await QRCode.toDataURL(wa.qr, { width: 240, margin: 2 });
+    } catch (_) {
+      qrDataUrl = null;
+    }
+  }
+  res.json({ ...state, wa: { ...wa, qrDataUrl } });
 });
 
 app.post('/admin/api/default-expiry', requireAdminAuth, (req, res) => {
