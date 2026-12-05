@@ -153,6 +153,22 @@ function renderAdminPage() {
       refreshAll();
     }
 
+    function formatIST(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      }) + ' IST';
+    }
+
     let pollTimer = null;
 
     async function refreshAll() {
@@ -194,7 +210,7 @@ function renderAdminPage() {
               <td><b>\${id}</b><div class="sub">\${rec.note || ''}</div></td>
               <td>\${st}</td>
               <td><input type="date" id="exp-\${id}" value="\${rec.expiresAt || ''}" /></td>
-              <td class="sub">\${(rec.lastSeen || '').slice(0,19).replace('T',' ')}</td>
+              <td class="sub">\${formatIST(rec.lastSeen)}</td>
               <td class="row">
                 <button class="sec" onclick="updateLicense('\${id}', { expiresAt: document.getElementById('exp-\${id}').value, active: true })">Set Date</button>
                 <button class="ok" onclick="updateLicense('\${id}', { unlimited: true, active: true, note: 'Paid' })">Mark Paid</button>
@@ -208,7 +224,7 @@ function renderAdminPage() {
       lBody.innerHTML = logs.length === 0
         ? '<tr><td colspan="5" class="sub">No WhatsApp messages logged yet.</td></tr>'
         : logs.slice(0, 50).map((l) => \`<tr>
-            <td class="sub">\${(l.timestamp || '').slice(0,19).replace('T',' ')}</td>
+            <td class="sub">\${formatIST(l.timestamp)}</td>
             <td>\${l.type || 'text'}</td>
             <td>\${l.phone || ''}</td>
             <td><span class="badge \${l.status === 'sent' ? 'ok' : 'err'}">\${l.status}</span></td>
